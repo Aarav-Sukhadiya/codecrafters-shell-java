@@ -30,13 +30,13 @@ public final class Parser {
 
             final StringBuilder sb = new StringBuilder();
             while (matcher.usePattern(word).region(currentEnd, end).lookingAt()) {
-                if (matcher.group(1) != null) {
-                    sb.append(matcher.group(1));
-                } else if (matcher.group(2) != null) {
-                    sb.append(matcher.group(2).replace("'", ""));
-                } else if (matcher.group(3) != null) {
-                    sb.append(matcher.group(3).replace("\"", ""));
-                }
+               if (matcher.group(1) != null) {
+    sb.append(matcher.group(1));
+} else if (matcher.group(3) != null) {
+    sb.append(matcher.group(3));
+} else if (matcher.group(5) != null) {
+    sb.append(matcher.group(5));
+}
                 currentEnd = matcher.end();
             }
             args.add(sb.toString());
