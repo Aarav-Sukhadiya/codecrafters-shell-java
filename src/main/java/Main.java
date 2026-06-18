@@ -1,5 +1,7 @@
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -10,42 +12,66 @@ public class Main {
 
         while (true) {
             System.out.print("$ ");
+
             String input = sc.nextLine();
 
             if (input == null || input.isBlank()) {
                 continue;
             }
 
-            if (input.equals("exit")) {
+            List<String> tokens = parseInput(input);
+
+            if (tokens.isEmpty()) {
+                continue;
+            }
+
+            String command = tokens.get(0);
+
+            if (command.equals("exit")) {
                 break;
             }
 
-            else if (input.startsWith("echo ")) {
-                System.out.println(input.substring(5));
+            else if (command.equals("echo")) {
+                for (int i = 1; i < tokens.size(); i++) {
+                    if (i > 1) {
+                        System.out.print(" ");
+                    }
+                    System.out.print(tokens.get(i));
+                }
+                System.out.println();
             }
 
-            else if (input.startsWith("type ")) {
-                String cmd = input.substring(5);
+            else if (command.equals("type")) {
+                if (tokens.size() < 2) {
+                    continue;
+                }
 
-                if (isBuiltin(cmd)) {
-                    System.out.println(cmd + " is a shell builtin");
+                String target = tokens.get(1);
+
+                if (isBuiltin(target)) {
+                    System.out.println(target + " is a shell builtin");
                 } else {
-                    File executable = findExecutable(cmd);
+                    File executable = findExecutable(target);
 
                     if (executable != null) {
-                        System.out.println(cmd + " is " + executable.getAbsolutePath());
+                        System.out.println(
+                                target + " is " + executable.getAbsolutePath());
                     } else {
-                        System.out.println(cmd + ": not found");
+                        System.out.println(target + ": not found");
                     }
                 }
             }
 
-            else if (input.equals("pwd")) {
+            else if (command.equals("pwd")) {
                 System.out.println(currentDir);
             }
 
-            else if (input.startsWith("cd ")) {
-                String targetDir = input.substring(3);
+            else if (command.equals("cd")) {
+                if (tokens.size() < 2) {
+                    continue;
+                }
+
+                String targetDir = tokens.get(1);
 
                 if (targetDir.equals("~")) {
                     targetDir = System.getenv("HOME");
@@ -77,14 +103,11 @@ public class Main {
             }
 
             else {
-                String[] parts = input.split(" ");
-                String command = parts[0];
-
                 File executable = findExecutable(command);
 
                 if (executable != null) {
                     try {
-                        ProcessBuilder pb = new ProcessBuilder(parts);
+                        ProcessBuilder pb = new ProcessBuilder(tokens);
                         pb.directory(new File(currentDir));
                         pb.inheritIO();
 
@@ -94,12 +117,13 @@ public class Main {
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-
                 } else {
                     System.out.println(command + ": command not found");
                 }
             }
         }
+
+        sc.close();
     }
 
     private static boolean isBuiltin(String cmd) {
@@ -128,5 +152,36 @@ public class Main {
         }
 
         return null;
+    }
+
+    private static List<String> parseInput(String input) {
+        List<String> args = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+
+        boolean inSingleQuote = false;
+
+        for (char c : input.toCharArray()) {
+
+            if (c == '\'') {
+                inSingleQuote = !inSingleQuote;
+            }
+
+            else if (c == ' ' && !inSingleQuote) {
+                if (current.length() > 0) {
+                    args.add(current.toString());
+                    current.setLength(0);
+                }
+            }
+
+            else {
+                current.append(c);
+            }
+        }
+
+        if (current.length() > 0) {
+            args.add(current.toString());
+        }
+
+        return args;
     }
 }
