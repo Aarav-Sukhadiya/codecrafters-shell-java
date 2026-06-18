@@ -4,7 +4,9 @@ public class Main {
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
       Scanner sc = new Scanner(System.in);
-      String command = sc.nextLine();
+            System.out.print("$0");
+            String command = sc.nextLine();
+
       System.out.print(command + ": command not found");
     }
 }
