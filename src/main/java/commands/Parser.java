@@ -7,39 +7,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class Parser {
+
     public static List<String> parseArgs(String input) {
-        final Pattern commandPattern = Pattern.compile("^\\s*(\\S+)");
+        List<String> args = new ArrayList<>();
 
-        final Pattern space = Pattern.compile("\\s+");
-        final Pattern word = Pattern.compile("([^\\s'\"]+)|('[^']*')|(\"[^\"]*\")");
+        Pattern pattern = Pattern.compile("\"([^\"]*)\"|'([^']*)'|([^\\s\"']+)");
+        Matcher matcher = pattern.matcher(input);
 
-        final List<String> args = new ArrayList<>();
-
-        final Matcher matcher = commandPattern.matcher(input);
-        if (!matcher.lookingAt()) {
-            return args;
-        }
-
-        args.add(matcher.group(1));
-
-        final int end = input.length();
-        int currentEnd = matcher.end();
-
-        while (matcher.usePattern(space).region(currentEnd, end).lookingAt()) {
-            currentEnd = matcher.end();
-
-            final StringBuilder sb = new StringBuilder();
-            while (matcher.usePattern(word).region(currentEnd, end).lookingAt()) {
-               if (matcher.group(1) != null) {
-    sb.append(matcher.group(1));
-} else if (matcher.group(3) != null) {
-    sb.append(matcher.group(3));
-} else if (matcher.group(5) != null) {
-    sb.append(matcher.group(5));
-}
-                currentEnd = matcher.end();
+        while (matcher.find()) {
+            if (matcher.group(1) != null) {
+                args.add(matcher.group(1));
+            } else if (matcher.group(2) != null) {
+                args.add(matcher.group(2));
+            } else {
+                args.add(matcher.group(3));
             }
-            args.add(sb.toString());
         }
 
         return args;
@@ -53,10 +35,12 @@ public final class Parser {
             case "pwd" -> new Pwd();
             case "type" -> new Type();
             default -> {
-                final String[] paths = System.getenv("PATH").split(":");
-                for (final String path : paths) {
-                    final File file = new File(path, command);
-                    if (file.canExecute()) {
+                String[] paths = System.getenv("PATH").split(":");
+
+                for (String path : paths) {
+                    File file = new File(path, command);
+
+                    if (file.exists() && file.canExecute()) {
                         yield new Program(file);
                     }
                 }
