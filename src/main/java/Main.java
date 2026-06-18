@@ -4,9 +4,11 @@ public class Main {
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
       Scanner sc = new Scanner(System.in);
-            System.out.print("$ ");
+      while(true){
+         System.out.print("$ ");
             String command = sc.nextLine();
+            System.out.print(command + ": command not found");
 
-      System.out.print(command + ": command not found");
+      }
     }
 }
