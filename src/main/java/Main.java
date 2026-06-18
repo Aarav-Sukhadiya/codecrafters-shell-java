@@ -1,61 +1,96 @@
-package shell;
+import java.util.*;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import shell.command.Command;
-import shell.command.Commands;
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        String currentDir = System.getProperty("user.dir");
 
-public class InputExecutor {
+        while (true) {
+            System.out.print("$ ");
+            String input = sc.nextLine();
 
-    public void excute(String input) {
-        if (input == null || input.isEmpty()) {
-            return;
-        }
-        List<String> inputs = parseInput(input);
-        if (Commands.isCommands(inputs.getFirst())) {
-            Optional<Command> findCommand = Commands.findCommand(inputs.getFirst());
-            if (findCommand.isPresent()) {
-                findCommand.get().execute(inputs);
-                return;
-            }
-        }
-        File executablePath = FileManager.findFile(inputs.getFirst());
-        if (executablePath != null) {
-            ProcessBuilder pb = new ProcessBuilder(inputs);
-            pb.inheritIO();
-            try {
-                Process process = pb.start();
-                process.waitFor();
-            } catch (Exception _) {
-            }
-            return;
-        }
-        System.out.println(inputs.getFirst() + ": command not found");
-    }
+            if (input.equals("exit")) {
+                break;
+            } else if (input.startsWith("echo ")) {
+                System.out.println(input.substring(5));
+            } else if (input.startsWith("type ")) {
+                String rem = input.substring(5);
+                if (rem.equals("echo")
+                        || rem.equals("exit")
+                        || rem.equals("type")
+                        || rem.equals("pwd")
+                        || rem.equals("cd")) {
+                    System.out.println(rem + " is a shell builtin");
+                } else {
+                    String pathEnv = System.getenv("PATH");
+                    String[] paths = pathEnv.split(java.io.File.pathSeparator);
 
-    public List<String> parseInput(String input) {
-        List<String> args = new ArrayList<>();
-        StringBuilder currentArg = new StringBuilder();
-        boolean insideSingleQuote = false;
+                    boolean found = false;
+                    for (String path : paths) {
+                        java.io.File file = new java.io.File(path, rem);
 
-        for (char c : input.toCharArray()) {
-            if (c == '\'') {
-                insideSingleQuote = !insideSingleQuote;
-            } else if (c == ' ' && !insideSingleQuote) {
-                if (!currentArg.isEmpty()) {
-                    args.add(currentArg.toString());
-                    currentArg = new StringBuilder();
+                        if (file.exists() && file.canExecute()) {
+                            System.out.println(rem + " is " + file.getAbsolutePath());
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) System.out.println(rem + ": not found");
+                }
+            } else if (input.equals("pwd")) {
+                System.out.println(currentDir);
+            } else if (input.startsWith("cd ")) {
+                String targetDir = input.substring(3);
+
+                if (targetDir.equals("~")) targetDir = System.getenv("HOME");
+
+                java.io.File dir;
+
+                if (targetDir.startsWith("/")) {
+                    dir = new java.io.File(targetDir);
+                } else {
+                    dir = new java.io.File(currentDir, targetDir);
+                }
+
+                try {
+                    String resolvedPath = dir.getCanonicalPath();
+                    java.io.File resolvedDir = new java.io.File(resolvedPath);
+
+                    if (resolvedDir.exists() && resolvedDir.isDirectory()) {
+                        currentDir = resolvedPath;
+                    } else {
+                        System.out.println("cd: " + targetDir + ": No such file or directory");
+                    }
+                } catch (java.io.IOException e) {
+                    System.out.println("cd: " + targetDir + ": No such file or directory");
                 }
             } else {
-                currentArg.append(c);
+                String[] parts = input.split(" ");
+                String command = parts[0];
+
+                String pathEnv = System.getenv("PATH");
+                String[] paths = pathEnv.split(java.io.File.pathSeparator);
+
+                java.io.File executable = null;
+                for (String path : paths) {
+                    java.io.File file = new java.io.File(path, command);
+
+                    if (file.exists() && file.canExecute()) {
+                        executable = file;
+                        break;
+                    }
+                }
+
+                if (executable != null) {
+                    ProcessBuilder pb = new ProcessBuilder(parts);
+                    pb.inheritIO();
+                    pb.directory(new java.io.File(currentDir));
+                    Process process = pb.start();
+                    process.waitFor();
+                } else {
+                    System.out.println(command + ": command not found");
+                }
             }
         }
-
-        if (!currentArg.isEmpty()) {
-            args.add(currentArg.toString());
-        }
-        return args;
     }
 }
