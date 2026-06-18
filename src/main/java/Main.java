@@ -1,38 +1,50 @@
+import java.io.File;
 import java.util.Scanner;
-import java.util.Arrays;
-
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
-      Scanner sc = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in);
+        String path = System.getenv("PATH");
+        String[] pathDirs = path.split(":");
 
         while (true) {
-            String[] builtins = {"exit", "echo", "type"};
-
             System.out.print("$ ");
             String command = sc.nextLine();
 
             if (command.equals("exit")) {
                 break;
-            }
-            else if (command.startsWith("echo ")) {
+            } else if (command.startsWith("echo")) {
                 System.out.println(command.substring(5));
-            }
-            else if (command.startsWith("type ")) {
-                String cmd = command.substring(5);
-
-                if (Arrays.asList(builtins).contains(cmd)) {
-                    System.out.println(cmd + " is a shell builtin");
-                } 
-                else {
-                    System.out.println(cmd + ": not found");
-                }
-            }
-            else {
+            } else if (command.startsWith("type")) {
+                String typeArg = command.substring(5);
+                System.out.println(type(typeArg));
+            } else {
                 System.out.println(command + ": command not found");
             }
-        }    
+        }
+
+        sc.close();
+    }
+
+    public static String type(String command) {
+        String[] commands = {"exit", "echo", "type"};
+        String path = System.getenv("PATH");
+        String[] pathDirs = path.split(":");
+
+        boolean isBuiltIn = false;
+        for (int i = 0; i < commands.length; i++) {
+            if (commands[i].equals(command)) {
+                return command + " is a shell builtin";
+            }
+        }
+
+        for (int i = 0; i < pathDirs.length; i++) {
+            File file = new File(pathDirs[i], command);
+            if (file.exists() && file.canExecute()) {
+                return command + " is " + file.getAbsolutePath();
+            }
+        }
+
+        return command + ": not found";
     }
 }
-
