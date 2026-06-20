@@ -159,14 +159,19 @@ public class Main {
         StringBuilder current = new StringBuilder();
 
         boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
 
         for (char c : input.toCharArray()) {
 
-            if (c == '\'') {
+            if (c == '\'' && !inDoubleQuote) {
                 inSingleQuote = !inSingleQuote;
             }
 
-            else if (c == ' ' && !inSingleQuote) {
+            else if (c == '"' && !inSingleQuote) {
+                inDoubleQuote = !inDoubleQuote;
+            }
+
+            else if (c == ' ' && !inSingleQuote && !inDoubleQuote) {
                 if (current.length() > 0) {
                     args.add(current.toString());
                     current.setLength(0);
