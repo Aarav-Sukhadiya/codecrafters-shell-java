@@ -158,32 +158,52 @@ public class Main {
         List<String> args = new ArrayList<>();
         StringBuilder current = new StringBuilder();
 
-        boolean inSingleQuote = false;
-        boolean inDoubleQuote = false;
+        boolean inToken = false;
+        char quoteChar = 0;
 
-        for (char c : input.toCharArray()) {
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
 
-            if (c == '\'' && !inDoubleQuote) {
-                inSingleQuote = !inSingleQuote;
+            if (quoteChar != 0) {
+                if (c == quoteChar) {
+                    quoteChar = 0;
+                } else {
+                    current.append(c);
+                }
+                continue;
             }
 
-            else if (c == '"' && !inSingleQuote) {
-                inDoubleQuote = !inDoubleQuote;
+            if (c == '\\') {
+                if (i + 1 < input.length()) {
+                    current.append(input.charAt(i + 1));
+                    i++;
+                } else {
+                    current.append(c);
+                }
+                inToken = true;
+                continue;
             }
 
-            else if (c == ' ' && !inSingleQuote && !inDoubleQuote) {
-                if (current.length() > 0) {
+            if (c == '\'' || c == '"') {
+                quoteChar = c;
+                inToken = true;
+                continue;
+            }
+
+            if (Character.isWhitespace(c)) {
+                if (inToken) {
                     args.add(current.toString());
                     current.setLength(0);
+                    inToken = false;
                 }
+                continue;
             }
 
-            else {
-                current.append(c);
-            }
+            current.append(c);
+            inToken = true;
         }
 
-        if (current.length() > 0) {
+        if (inToken) {
             args.add(current.toString());
         }
 
