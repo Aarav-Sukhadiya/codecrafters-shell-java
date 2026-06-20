@@ -28,7 +28,6 @@ public class Main {
 
         while (true) {
             reapJobs(jobsList, false);
-            
             System.out.print("$ ");
             String command = scanner.nextLine().trim();
 
@@ -126,7 +125,7 @@ public class Main {
             }
 
             parts = cleanArgs.toArray(new String[0]);
-            
+
             ArrayList<String[]> pipelineCommands = new ArrayList<>();
             ArrayList<String> currentPipeCmd = new ArrayList<>();
 
@@ -229,7 +228,8 @@ public class Main {
                 if (outputFile != null) {
                     Path outPath = currentDirectory.resolve(outputFile).normalize();
                     if (appendOutput) {
-                        Files.writeString(outPath, finalOutput + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                        Files.writeString(outPath, finalOutput + "\n", StandardOpenOption.CREATE,
+                                StandardOpenOption.APPEND);
                     } else {
                         Files.writeString(outPath, finalOutput + "\n");
                     }
@@ -264,7 +264,6 @@ public class Main {
                 for (int i = 0; i < historyList.size(); i++) {
                     System.out.printf("%5d  %s\n", i + 1, historyList.get(i));
                 }
-
             } else {
                 if (getPath(cmd) != null) {
                     try {
@@ -295,7 +294,7 @@ public class Main {
 
                         Process process = pb.start();
                         if (runInBackground) {
-                           int newJobId = 1;
+                            int newJobId = 1;
                             if (!jobsList.isEmpty()) {
                                 newJobId = jobsList.get(jobsList.size() - 1).id + 1;
                             }
@@ -382,7 +381,8 @@ public class Main {
             StringBuilder sb = new StringBuilder();
             for (int i = 1; i < parts.length; i++) {
                 sb.append(parts[i]);
-                if (i < parts.length - 1) sb.append(" ");
+                if (i < parts.length - 1)
+                    sb.append(" ");
             }
             return sb.toString() + "\n";
         } else if (cmd.equals("pwd")) {
@@ -401,3 +401,74 @@ public class Main {
         return "";
     }
 }
+// ArrayList<String> argsList = new ArrayList<>();
+// StringBuilder currentArg = new StringBuilder();
+// boolean inSingleQuote = false;
+// String[] parts = command.split(" ");
+// String cmd = parts[0];
+
+// if (cmd.equals("exit")) {
+// break;
+// } else if (cmd.equals("echo")) {
+// System.out.println(command.length() > 4 ? command.substring(5) : "");
+// } else if (cmd.equals("type")) {
+// String typeArg = command.length() > 4 ? command.substring(5) : "";
+// System.out.println(type(typeArg));
+// } else if (cmd.equals("pwd")) {
+// System.out.println(currentDirectory);
+// } else if (cmd.equals("cd")) {
+// String pathString = command.length() > 3 ? command.substring(3).trim() : "";
+// if (pathString.equals("~")) {
+// pathString = System.getenv("HOME");
+// }
+// Path newPath = currentDirectory.resolve(pathString).normalize();
+// // Path newPath = Path.of(pathString);
+// if (Files.exists(newPath) && Files.isDirectory(newPath)) {
+// currentDirectory = newPath;
+// }else{
+// System.out.println("cd: " + pathString + ": No such file or directory");
+// }
+// } else {
+// if (getPath(cmd) != null) {
+// try {
+// ProcessBuilder pb = new ProcessBuilder(parts);
+// pb.inheritIO();
+// Process process = pb.start();
+// process.waitFor();
+// } catch (Exception e) {
+// System.out.println("Error running program: " + e.getMessage());
+// }
+// } else {
+// System.out.println(command + ": command not found");
+// }
+// }
+// }
+// }
+// public static String type(String command) {
+// String[] builtins = {"exit", "echo", "type", "pwd"};
+// for (String b : builtins) {
+// if (b.equals(command)) {
+// return command + " is a shell builtin";
+// }
+// }
+// String path = getPath(command);
+// if (path != null) {
+// return command + " is " + path;
+// }
+// return command + ": not found";
+// }
+// private static String getPath(String command) {
+// String pathEnv = System.getenv("PATH");
+// if (pathEnv == null || pathEnv.isEmpty()) {
+// return null;
+// }
+// String[] pathDirs = pathEnv.split(File.pathSeparator);
+// for (String dir : pathDirs) {
+// Path filePath = Path.of(dir, command);
+// if (Files.isRegularFile(filePath) && Files.isExecutable(filePath)) {
+// return filePath.toAbsolutePath().toString();
+// }
+// }
+// return null;
+// }
+// }
