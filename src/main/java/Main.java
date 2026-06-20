@@ -154,6 +154,10 @@ public class Main {
         return null;
     }
 
+    private static boolean isDoubleQuoteEscapable(char c) {
+        return c == '"' || c == '\\' || c == '$' || c == '`';
+    }
+
     private static List<String> parseInput(String input) {
         List<String> args = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -167,6 +171,10 @@ public class Main {
             if (quoteChar != 0) {
                 if (c == quoteChar) {
                     quoteChar = 0;
+                } else if (quoteChar == '"' && c == '\\' && i + 1 < input.length()
+                        && isDoubleQuoteEscapable(input.charAt(i + 1))) {
+                    current.append(input.charAt(i + 1));
+                    i++;
                 } else {
                     current.append(c);
                 }
